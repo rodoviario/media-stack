@@ -43,15 +43,26 @@
     # Caddy strippea el prefijo.
 
     # Jellyseerr: redirect interno va a /setup, no respeta subpath.
-    @jellyseerr path /jellyseerr*
-    handle_path /jellyseerr* {
-        reverse_proxy jellyseerr:5055
-    }
+    #@jellyseerr path /jellyseerr*
+    #handle_path /jellyseerr* {
+    #    reverse_proxy jellyseerr:5055
+    #}
+    
+    # seerr: redirect interno va a /setup, no respeta subpath.
+    #@seerr path /seerr*
+    #handle @seerr {
+    #    reverse_proxy seerr:5055
+    #}
     # Catch-all para assets/redirects internos de Jellyseerr.
-    @jellyseerr-assets path /_next/* /logo* /favicon* /apple-* /site.webmanifest /setup* /login* /css/* /js/* /images/*
-    handle @jellyseerr-assets {
-        reverse_proxy jellyseerr:5055
-    }
+    #@jellyseerr-assets path /_next/* /logo* /favicon* /apple-* /site.webmanifest /setup* /login* /css/* /js/* /images/*
+    #handle @jellyseerr-assets {
+    #    reverse_proxy jellyseerr:5055
+    #}
+    # Catch-all para assets/redirects internos de seerr.
+    #@seerr-assets path /_next/* /logo* /favicon* /apple-* /site.webmanifest /setup* /login* /css/* /js/* /images/*
+    #handle @seerr-assets {
+    #    reverse_proxy seerr:5055
+    #}
 
     # Health check
     handle /healthz {
@@ -60,6 +71,10 @@
 
     # Catch-all 404 con mensaje amigable
     handle {
-        respond "Not found. Try /jellyfin, /sonarr, /radarr, /bazarr, /jellyseerr, /wizarr. qBittorrent esta en :8080. Jackett en :9117. FlareSolverr en :8191." 404
+        respond "Not found. Try /jellyfin, /sonarr, /radarr, /bazarr, /seerr, /wizarr. qBittorrent esta en :8080. Jackett en :9117. FlareSolverr en :8191." 404
     }
+}
+
+compaq.lan:80 {
+    reverse_proxy seerr:5055
 }

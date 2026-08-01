@@ -49,7 +49,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
       - AUTO_UPDATE=true
     volumes:
       - ${CONFIG_DIR:-./config}/jackett:/config
@@ -78,7 +78,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
     volumes:
       - ${CONFIG_DIR:-./config}/sonarr:/config
       # TRaSH layout: Sonarr ve /data entero para que los hardlinks funcionen
@@ -95,7 +95,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
     volumes:
       - ${CONFIG_DIR:-./config}/radarr:/config
       - ${DATA_DIR:-./data}:/data
@@ -110,7 +110,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
     volumes:
       - ${CONFIG_DIR:-./config}/bazarr:/config
       # Bazarr solo necesita ver la biblioteca final.
@@ -134,7 +134,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
       - WEBUI_PORT=8080
     volumes:
       - ${CONFIG_DIR:-./config}/qbittorrent:/config
@@ -152,7 +152,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
       - JELLYFIN_PublishedServerUrl=http://localhost:8096
     volumes:
       - ${CONFIG_DIR:-./config}/jellyfin:/config
@@ -162,19 +162,44 @@ services:
       - proxy
 
   # === Request management ===
-  jellyseerr:
-    image: fallenbagel/jellyseerr:latest
-    container_name: jellyseerr
+  # jellyseerr:
+  #   image: fallenbagel/jellyseerr:latest
+  #   container_name: jellyseerr
+  #   restart: unless-stopped
+  #   environment:
+  #     - PUID=1000
+  #     - PGID=1000
+  #     - TZ=America/Argentina/Tucuman
+  #     - LOG_LEVEL=info
+  #   volumes:
+  #     - ${CONFIG_DIR:-./config}/jellyseerr:/app/config
+  #   networks:
+  #     - proxy
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
     restart: unless-stopped
+    init: true
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
-      - LOG_LEVEL=info
+      - TZ=America/Argentina/Tucuman
+      - LOG_LEVEL=debug
+      - PORT=5055
     volumes:
-      - ${CONFIG_DIR:-./config}/jellyseerr:/app/config
+      # - /path/to/appdata/config:/app/config
+      - ${CONFIG_DIR:-./config}/seerr:/app/config
+    ports:
+      - 5055:5055
     networks:
       - proxy
+    # healthcheck:
+    #   test: wget --no-verbose --tries=1 --spider http://localhost:5055/api/v1/status || exit 1
+    #   start_period: 20s
+    #   timeout: 3s
+    #   interval: 15s
+    #   retries: 3
 
   # === User invitation system ===
   # Imagen custom de pablokbs con APPLICATION_ROOT funcionando
@@ -186,7 +211,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=America/Argentina/Tucuman
       - APPLICATION_ROOT=/wizarr
     volumes:
       - ${CONFIG_DIR:-./config}/wizarr:/config
